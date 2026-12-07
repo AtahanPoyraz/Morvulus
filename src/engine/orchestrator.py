@@ -33,6 +33,11 @@ from engine.renderer import (
 )
 from logger import console
 from util.types import GenericType
+from util.validators import (
+    validate_icon_path,
+    validate_output_path,
+    validate_payload_name,
+)
 
 
 class PayloadController:
@@ -172,21 +177,21 @@ class PayloadController:
 
                     name: str = self._validate_input(
                         prompt=f"{Color.BRIGHT_CYAN}•{Color.RESET} Enter payload name: ",
-                        condition=lambda x: bool(x),
-                        failure_message="Payload name cannot be empty.",
+                        condition=validate_payload_name,
+                        failure_message="Payload name must contain only letters, numbers, '_' or '-'.",
                     )
 
                     icon: Path | None = self._validate_input(
                         prompt=f"{Color.BRIGHT_CYAN}•{Color.RESET} Enter icon path (leave blank to skip): ",
-                        condition=lambda x: not x or Path(x).is_file(),
-                        failure_message="Icon file not found.",
+                        condition=validate_icon_path,
+                        failure_message="Invalid icon path. Use an existing .ico or .png file.",
                         transform=lambda x: Path(x) if x else None,
                     )
 
                     output: Path = self._validate_input(
                         prompt=f"{Color.BRIGHT_CYAN}•{Color.RESET} Enter output path [{COMPILED_DIRECTORY}]: ",
-                        condition=lambda x: not x or not Path(x).exists() or Path(x).is_dir(),
-                        failure_message="Invalid output path.",
+                        condition=validate_output_path,
+                        failure_message="Output path must be a valid directory path.",
                         transform=lambda x: Path(x) if x else COMPILED_DIRECTORY,
                     )
 
