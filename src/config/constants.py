@@ -10,7 +10,7 @@ TOOL_NAME: str = "Morvulus"
 
 # Current release version, following Semantic Versioning
 # (MAJOR.MINOR.PATCH) with a "v" prefix.
-TOOL_VERSION: str = "v26.12.1"
+TOOL_VERSION: str = "v27.01"
 
 # Author's display name and contact address.
 AUTHOR: str = "AtahanPoyraz"
@@ -30,8 +30,9 @@ BANNER: str = r"""
  /_/  /_/\____/_/ |_| |___/\____/_____/\____//____/
 """
 
-# Regex pattern for validating payload identifiers.
+# Regex pattern for validating payload fields.
 PAYLOAD_IDENTIFIER_PATTERN: str = r"[a-zA-Z0-9_.-]+(?:[\\/][a-zA-Z0-9_.-]+)*"
+PAYLOAD_NAME_PATTERN: str = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
 
 # Number of payloads displayed per page in the main menu.
 PAGE_SIZE: int = 4
