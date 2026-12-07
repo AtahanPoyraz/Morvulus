@@ -19,7 +19,7 @@ from exception.errors import (
     RequirementsFileNotFoundError,
     UnsupportedLogLevelError,
 )
-from util import console
+from logger import console
 from util.types import CallableParams, CallableReturn
 
 

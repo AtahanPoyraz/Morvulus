@@ -18,7 +18,8 @@ from pathlib import Path
 import pytest
 from pytest import MonkeyPatch
 
-from util import console, dependencies
+from logger import console
+from util import dependencies
 from util.dependencies import (
     _check_executable,
     _check_import,

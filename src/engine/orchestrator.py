@@ -31,7 +31,7 @@ from engine.renderer import (
     render_preparation_help,
     render_preparation_menu,
 )
-from util import console
+from logger import console
 from util.types import GenericType
 
 

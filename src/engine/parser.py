@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 from config.styles import LogLevel
-from util import console
+from logger import console
 
 
 def _read_payload(path: Path) -> str:

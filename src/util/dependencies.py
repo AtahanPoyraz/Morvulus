@@ -19,7 +19,7 @@ from packaging.utils import canonicalize_name
 from config.environments import ROOT_DIRECTORY
 from config.styles import LogLevel
 from exception.errors import RequirementsFileNotFoundError
-from util import console
+from logger import console
 
 # Maps distribution names to their top-level import names, for packages
 # whose import name differs from the name used on PyPI.

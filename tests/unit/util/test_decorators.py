@@ -20,7 +20,7 @@ from exception.errors import (
     RequirementsFileNotFoundError,
     UnsupportedLogLevelError,
 )
-from util import console
+from logger import console
 from util.decorators import global_exception_handler, task
 
 

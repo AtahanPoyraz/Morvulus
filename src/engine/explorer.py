@@ -9,7 +9,7 @@ from pathlib import Path
 from config.environments import ROOT_DIRECTORY
 from config.styles import LogLevel
 from exception.errors import PageIndexError, PayloadNotFoundError
-from util import console
+from logger import console
 
 
 def fetch_payloads(directory: Path) -> list[Path]:

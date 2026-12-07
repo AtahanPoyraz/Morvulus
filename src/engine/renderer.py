@@ -12,7 +12,7 @@ from types import MappingProxyType
 from config.constants import TOOL_NAME
 from config.environments import ROOT_DIRECTORY
 from config.styles import Color
-from util import console
+from logger import console
 
 
 def _truncate_text(text: str, max_length: int) -> str:

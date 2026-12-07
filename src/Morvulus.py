@@ -13,7 +13,7 @@ from config.constants import AUTHOR, AUTHOR_EMAIL, BANNER, REPOSITORY_URL, TOOL_
 from config.environments import PYTHON_VERSION, ROOT_DIRECTORY
 from config.styles import Color, LogLevel
 from engine.orchestrator import PayloadController
-from util import console
+from logger import console
 from util.decorators import global_exception_handler
 from util.dependencies import detect_missing_requirements
 
