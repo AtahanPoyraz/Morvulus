@@ -17,8 +17,8 @@ from pathlib import Path
 import pytest
 from pytest import MonkeyPatch
 
-from engine import explorer
-from engine.explorer import (
+from core import explorer
+from core.explorer import (
     fetch_identifier_by_payload,
     fetch_payload_by_identifier,
     fetch_payload_by_index,

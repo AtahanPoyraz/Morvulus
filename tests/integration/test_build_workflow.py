@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 from pytest import MonkeyPatch
 
-from engine.builder import (
+from core.builder import (
     compile_payload,
     create_payload,
     obfuscate_payload,
@@ -25,21 +25,21 @@ from exception.errors import (
 def build_environment(tmp_path: Path, monkeypatch: MonkeyPatch) -> Path:
     """Provide an isolated build environment."""
     monkeypatch.setattr(
-        "engine.builder.GENERATED_DIRECTORY",
+        "core.builder.GENERATED_DIRECTORY",
         tmp_path / "dist" / "generated",
     )
 
     monkeypatch.setattr(
-        "engine.builder.OBFUSCATED_DIRECTORY",
+        "core.builder.OBFUSCATED_DIRECTORY",
         tmp_path / "dist" / "obfuscated",
     )
 
     monkeypatch.setattr(
-        "engine.builder.COMPILED_DIRECTORY",
+        "core.builder.COMPILED_DIRECTORY",
         tmp_path / "dist" / "compiled",
     )
 
-    monkeypatch.setattr("engine.builder.OS_NAME", "nt")
+    monkeypatch.setattr("core.builder.OS_NAME", "nt")
 
     return tmp_path
 
@@ -74,9 +74,16 @@ def _create_obfuscated_artifacts(command: list[str]) -> None:
     )
 
 
-def test_build_workflow(tmp_path: Path, build_environment: Path, build_source: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow(
+    tmp_path: Path,
+    build_environment: Path,
+    build_source: Path,
+    monkeypatch: MonkeyPatch,
+) -> None:
     """Verify the complete payload build workflow."""
-    monkeypatch.setattr("engine.builder.shutil.which", lambda dependency: f"/mock/{dependency}")
+    monkeypatch.setattr(
+        "core.builder.shutil.which", lambda dependency: f"/mock/{dependency}"
+    )
 
     def execute_side_effect(command: list[str]) -> subprocess.CompletedProcess[str]:
         if "gen" in command:
@@ -90,7 +97,7 @@ def test_build_workflow(tmp_path: Path, build_environment: Path, build_source: P
         )
 
     execute_mock: Mock = Mock(side_effect=execute_side_effect)
-    monkeypatch.setattr("engine.builder._execute", execute_mock)
+    monkeypatch.setattr("core.builder._execute", execute_mock)
 
     created_path: Path = _create_generated_source(
         build_environment,
@@ -114,16 +121,10 @@ def test_build_workflow(tmp_path: Path, build_environment: Path, build_source: P
         "sample",
         {"json", "pathlib"},
         None,
-        build_environment / "dist" / "compiled"
-
+        build_environment / "dist" / "compiled",
     )
 
-    expected_path: Path = (
-        build_environment
-        / "dist"
-        / "compiled"
-        / "sample.exe"
-    )
+    expected_path: Path = build_environment / "dist" / "compiled" / "sample.exe"
 
     assert compiled_path == expected_path
     assert not obfuscated_path.exists()
@@ -138,7 +139,9 @@ def test_build_workflow_with_missing_template(build_environment: Path) -> None:
         create_payload(missing_path, "sample", {})
 
 
-def test_build_workflow_without_variables(build_environment: Path, build_source: Path) -> None:
+def test_build_workflow_without_variables(
+    build_environment: Path, build_source: Path
+) -> None:
     """Verify payload creation preserves unresolved placeholders."""
     created_path: Path = create_payload(
         build_source,
@@ -155,7 +158,9 @@ def test_build_workflow_without_variables(build_environment: Path, build_source:
     assert "OUTPUT_NAME = '${OUTPUT_NAME}'" in content
 
 
-def test_build_workflow_with_missing_obfuscation_source(build_environment: Path) -> None:
+def test_build_workflow_with_missing_obfuscation_source(
+    build_environment: Path,
+) -> None:
     """Verify obfuscation handles a missing source file."""
     missing_path: Path = build_environment / "missing" / "sample.py"
 
@@ -163,14 +168,19 @@ def test_build_workflow_with_missing_obfuscation_source(build_environment: Path)
         obfuscate_payload(missing_path, "sample")
 
 
-def test_build_workflow_without_pyarmor(build_environment: Path, build_source: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_without_pyarmor(
+    build_environment: Path, build_source: Path, monkeypatch: MonkeyPatch
+) -> None:
     """Verify obfuscation handles a missing PyArmor dependency."""
     generated_source: Path = _create_generated_source(
         build_environment,
         build_source,
     )
 
-    monkeypatch.setattr("engine.builder.shutil.which", lambda _: None,)
+    monkeypatch.setattr(
+        "core.builder.shutil.which",
+        lambda _: None,
+    )
 
     with pytest.raises(DependencyNotFoundError):
         obfuscate_payload(generated_source, "sample")
@@ -178,17 +188,19 @@ def test_build_workflow_without_pyarmor(build_environment: Path, build_source: P
     assert not generated_source.parent.exists()
 
 
-def test_build_workflow_with_failed_obfuscation(build_environment: Path, build_source: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_with_failed_obfuscation(
+    build_environment: Path, build_source: Path, monkeypatch: MonkeyPatch
+) -> None:
     """Verify failed obfuscation raises the expected exception."""
     generated_source: Path = _create_generated_source(
         build_environment,
         build_source,
     )
 
-    monkeypatch.setattr("engine.builder.shutil.which", lambda _: "/mock/pyarmor")
+    monkeypatch.setattr("core.builder.shutil.which", lambda _: "/mock/pyarmor")
 
     monkeypatch.setattr(
-        "engine.builder._execute",
+        "core.builder._execute",
         Mock(
             side_effect=subprocess.CalledProcessError(
                 1,
@@ -209,26 +221,34 @@ def test_build_workflow_with_missing_obfuscated_source(tmp_path: Path) -> None:
     source_directory.mkdir()
 
     with pytest.raises(PayloadCredentialError):
-        compile_payload(source_directory, "sample", set(), None, tmp_path / "dist" / "compiled")
+        compile_payload(
+            source_directory, "sample", set(), None, tmp_path / "dist" / "compiled"
+        )
 
     assert not source_directory.exists()
 
 
-def test_build_workflow_without_pyinstaller(tmp_path: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_without_pyinstaller(
+    tmp_path: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch
+) -> None:
     """Verify compilation handles a missing PyInstaller dependency."""
-    monkeypatch.setattr("engine.builder.shutil.which", lambda _: None)
+    monkeypatch.setattr("core.builder.shutil.which", lambda _: None)
 
     with pytest.raises(DependencyNotFoundError):
-        compile_payload(obfuscated_payload, "sample", set(), None, tmp_path / "dist" / "compiled")
+        compile_payload(
+            obfuscated_payload, "sample", set(), None, tmp_path / "dist" / "compiled"
+        )
 
     assert not obfuscated_payload.exists()
 
 
-def test_build_workflow_with_failed_compilation(tmp_path: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_with_failed_compilation(
+    tmp_path: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch
+) -> None:
     """Verify failed compilation raises the expected exception."""
-    monkeypatch.setattr("engine.builder.shutil.which", lambda _: "/mock/pyinstaller")
+    monkeypatch.setattr("core.builder.shutil.which", lambda _: "/mock/pyinstaller")
     monkeypatch.setattr(
-        "engine.builder._execute",
+        "core.builder._execute",
         Mock(
             side_effect=subprocess.CalledProcessError(
                 1,
@@ -238,14 +258,18 @@ def test_build_workflow_with_failed_compilation(tmp_path: Path, obfuscated_paylo
     )
 
     with pytest.raises(PayloadCompilationError):
-        compile_payload(obfuscated_payload, "sample", set(), None, tmp_path / "dist" / "compiled")
+        compile_payload(
+            obfuscated_payload, "sample", set(), None, tmp_path / "dist" / "compiled"
+        )
 
     assert not obfuscated_payload.exists()
 
 
-def test_build_workflow_with_missing_icon(build_environment: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_with_missing_icon(
+    build_environment: Path, obfuscated_payload: Path, monkeypatch: MonkeyPatch
+) -> None:
     """Verify compilation handles a missing icon file."""
-    monkeypatch.setattr("engine.builder.shutil.which", lambda _: "/mock/pyinstaller")
+    monkeypatch.setattr("core.builder.shutil.which", lambda _: "/mock/pyinstaller")
 
     missing_icon: Path = build_environment / "missing.ico"
 
@@ -255,15 +279,20 @@ def test_build_workflow_with_missing_icon(build_environment: Path, obfuscated_pa
             "sample",
             set(),
             missing_icon,
-            build_environment / "dist" / "compiled"
+            build_environment / "dist" / "compiled",
         )
 
     assert not obfuscated_payload.exists()
 
 
-def test_build_workflow_with_icon_and_requirements(build_environment: Path, obfuscated_payload: Path, sample_icon: Path, monkeypatch: MonkeyPatch) -> None:
+def test_build_workflow_with_icon_and_requirements(
+    build_environment: Path,
+    obfuscated_payload: Path,
+    sample_icon: Path,
+    monkeypatch: MonkeyPatch,
+) -> None:
     """Verify compilation includes icon and hidden import arguments."""
-    monkeypatch.setattr("engine.builder.shutil.which", lambda _: "/mock/pyinstaller")
+    monkeypatch.setattr("core.builder.shutil.which", lambda _: "/mock/pyinstaller")
 
     execute_mock: Mock = Mock(
         return_value=subprocess.CompletedProcess(
@@ -274,14 +303,14 @@ def test_build_workflow_with_icon_and_requirements(build_environment: Path, obfu
         ),
     )
 
-    monkeypatch.setattr("engine.builder._execute", execute_mock)
+    monkeypatch.setattr("core.builder._execute", execute_mock)
 
     compiled_path: Path = compile_payload(
         obfuscated_payload,
         "sample",
         {"json", "pathlib"},
         sample_icon,
-        build_environment / "dist" / "compiled"
+        build_environment / "dist" / "compiled",
     )
 
     command: str = execute_mock.call_args.args[0]
@@ -293,11 +322,6 @@ def test_build_workflow_with_icon_and_requirements(build_environment: Path, obfu
     assert "--onefile" in command
     assert "--noconsole" in command
 
-    assert compiled_path == (
-        build_environment
-        / "dist"
-        / "compiled"
-        / "sample.exe"
-    )
+    assert compiled_path == (build_environment / "dist" / "compiled" / "sample.exe")
 
     assert not obfuscated_payload.exists()

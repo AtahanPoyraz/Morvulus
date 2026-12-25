@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from engine.parser import (
+from core.parser import (
     extract_description,
     extract_placeholders,
     extract_requirements,

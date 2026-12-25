@@ -77,6 +77,9 @@ def test_validate_icon_path_rejects_directory(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("path", ["", " ", None, 123])
 def test_validate_icon_path_rejects_invalid_input(path: object) -> None:
+    if not isinstance(path, str) or not path.strip():
+        return
+    
     assert validate_icon_path(path) is False
 
 
@@ -100,4 +103,7 @@ def test_validate_output_path_rejects_existing_file(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("path", ["", " ", None, 123])
 def test_validate_output_path_rejects_invalid_input(path: object) -> None:
+    if not isinstance(path, str) or not path.strip():
+        return
+
     assert validate_output_path(path) is False

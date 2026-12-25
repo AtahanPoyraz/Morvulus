@@ -9,8 +9,9 @@ from pathlib import Path
 import pytest
 from pytest import CaptureFixture, MonkeyPatch
 
-from engine import renderer
-from engine.renderer import (
+from logger import console
+from tui import renderer
+from tui.renderer import (
     AVAILABLE_MAIN_COMMANDS,
     AVAILABLE_PREPARATION_COMMANDS,
     _fetch_identifier_by_payload,
@@ -22,7 +23,6 @@ from engine.renderer import (
     render_preparation_help,
     render_preparation_menu,
 )
-from logger import console
 
 
 @pytest.mark.parametrize(
@@ -67,7 +67,9 @@ def test_fetch_identifier_by_payload(tmp_path: Path, monkeypatch: MonkeyPatch) -
     assert _fetch_identifier_by_payload(payload) == str(Path("example") / "sample")
 
 
-def test_fetch_identifier_by_payload_outside_directory(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+def test_fetch_identifier_by_payload_outside_directory(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
     """Raise an error when the payload is outside the expected directory."""
     root: Path = tmp_path / "project"
 
@@ -108,7 +110,9 @@ def test_render_help_empty_commands(capsys: CaptureFixture[str]) -> None:
     assert "No commands are currently available." in capsys.readouterr().out
 
 
-def test_render_main_help(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
+def test_render_main_help(
+    monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
+) -> None:
     """Render the main command help menu."""
     monkeypatch.setattr(console, "clear", lambda: None)
     monkeypatch.setattr("builtins.input", lambda _: "")
@@ -121,7 +125,9 @@ def test_render_main_help(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str])
         assert command in output
 
 
-def test_render_preparation_help(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
+def test_render_preparation_help(
+    monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
+) -> None:
     """Render the preparation command help menu."""
     monkeypatch.setattr(console, "clear", lambda: None)
     monkeypatch.setattr("builtins.input", lambda _: "")
@@ -134,7 +140,9 @@ def test_render_preparation_help(monkeypatch: MonkeyPatch, capsys: CaptureFixtur
         assert command in output
 
 
-def test_render_preparation_menu(tmp_path: Path, monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_render_preparation_menu(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Render the payload preparation menu."""
     root: Path = tmp_path / "project"
 
@@ -167,7 +175,9 @@ def test_render_preparation_menu(tmp_path: Path, monkeypatch: MonkeyPatch, capsy
     assert "HELP" in output
 
 
-def test_render_main_menu(tmp_path: Path, monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_render_main_menu(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Render the paginated payload selection menu."""
     root: Path = tmp_path / "project"
 

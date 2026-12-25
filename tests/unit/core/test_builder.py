@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 from pytest import MonkeyPatch
 
-from engine import builder
-from engine.builder import compile_payload, create_payload, obfuscate_payload
+from core import builder
+from core.builder import compile_payload, create_payload, obfuscate_payload
 from exception.errors import (
     DependencyNotFoundError,
     PayloadCompilationError,
