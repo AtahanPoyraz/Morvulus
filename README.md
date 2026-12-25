@@ -1,8 +1,14 @@
 <div align="center">
-    <img src="assets/logo/logo.svg" alt="Morvulus Logo">
+    <img src="assets/logo/logo.svg" alt="Morphulus Logo">
 </div>
 <br>
 <div align="center">
+
+![Version](https://img.shields.io/badge/Version-v26.11-06B6D4?style=flat&labelColor=0D1117)&nbsp;&nbsp;&nbsp;
+![Python](https://img.shields.io/badge/Python-3.12%2B-06B6D4?style=flat&logo=python&logoColor=06B6D4&labelColor=0D1117)&nbsp;&nbsp;&nbsp;
+![License](https://img.shields.io/badge/License-GPL--3.0-06B6D4?style=flat&labelColor=0D1117)&nbsp;&nbsp;&nbsp;
+![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-06B6D4?style=flat&labelColor=0D1117)
+</div>
 
 ## **Introduction**
 
