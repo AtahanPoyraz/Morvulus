@@ -12,8 +12,8 @@ from pathlib import Path
 from config.constants import AUTHOR, AUTHOR_EMAIL, BANNER, REPOSITORY_URL, TOOL_VERSION
 from config.environments import PYTHON_VERSION, ROOT_DIRECTORY
 from config.styles import Color, LogLevel
-from engine.orchestrator import PayloadController
 from logger import console
+from tui.controller import TUIController
 from util.decorators import global_exception_handler
 from util.dependencies import detect_missing_requirements
 
@@ -21,21 +21,17 @@ from util.dependencies import detect_missing_requirements
 class Morvulus:
     """Top-level application controller.
 
-    Owns the payload directory and the :class:`PayloadController`, and
-    drives the application lifecycle: startup checks followed by the
-    main execution loop.
+    Owns the payload directory and both application controller
+    (:class:`TUIController`).
 
-    Attributes:
-        _payload_directory: Absolute path to the ``payloads`` directory.
-        _payload_controller: Controller that loads and runs payloads.
+    Drives the application lifecycle: startup checks followed by the
+    main execution loop.
     """
 
     def __init__(self) -> None:
         """Initialize the payload directory and its controller."""
-        self._payload_directory: Path = ROOT_DIRECTORY / "src" / "payloads"
-        self._payload_controller: PayloadController = PayloadController(
-            directory=self._payload_directory
-        )
+        self._payloads_directory: Path = ROOT_DIRECTORY / "src" / "payloads"
+        self._tui_controller: TUIController = TUIController(directory=self._payloads_directory)
 
     @global_exception_handler
     def initialize(self) -> None:
@@ -74,30 +70,28 @@ class Morvulus:
                 ),
             )
 
-        else:
-            console.log(
-                log_level=LogLevel.SUCCESS, 
-                message="All requirements are satisfied."
-            )
+        console.log(
+            log_level=LogLevel.SUCCESS,
+            message="All requirements are satisfied.",
+        )
 
-            # Brief pause so the user can read the success message.
-            time.sleep(1)
-            return
+        # Brief pause so the user can read the success message.
+        time.sleep(1)
 
     @global_exception_handler
     def main(self) -> None:
         """Run the main application flow.
 
-        Ensures the payload directory exists, then hands control to the
-        payload controller. Exits if the directory is missing.
+        Verifies that the payload directory exists, then delegates execution
+        to the TUI controller. Exits if the directory is missing.
         """
-        if not self._payload_directory.is_dir():
+        if not self._payloads_directory.is_dir():
             console.exit(
                 log_level=LogLevel.ERROR,
-                message=f"Payload directory does not exist: {self._payload_directory}",
+                message=f"Payload directory does not exist: {self._payloads_directory}",
             )
 
-        self._payload_controller.execute()
+        self._tui_controller.execute()
 
     @staticmethod
     def run() -> None:
